@@ -36,9 +36,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// 3. Dodajemo bazu podataka (SQLite)
+// 3. Dodajemo bazu podataka (MySQL preko Pomelo provajdera)
+var connString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not configured.");
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseMySql(connString, ServerVersion.AutoDetect(connString)));
 
 var app = builder.Build();
 app.UseAuthentication();
@@ -57,20 +59,22 @@ app.UseAuthorization();
 // 5. Mapiramo rute
 app.MapControllers();
 
-// --- MAGIJA ZA BAZU (Automatsko kreiranje tabela) ---
+// --- BAZA: primeni migracije pri pokretanju ---
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     try
     {
         var context = services.GetRequiredService<AppDbContext>();
-        // Ova linija proverava da li baza postoji i automatski primenjuje sve tabele!
-        context.Database.EnsureCreated();
+        // Migrate() applies any pending EF migrations and creates the database
+        // if needed. Unlike EnsureCreated(), this lets the schema evolve after
+        // real data exists, without dropping anything.
+        context.Database.Migrate();
     }
     catch (Exception ex)
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "Došlo je do greške prilikom kreiranja baze.");
+        logger.LogError(ex, "Greška prilikom primene migracija baze.");
     }
 }
 // ----------------------------------------------------

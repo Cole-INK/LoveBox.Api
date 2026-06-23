@@ -33,6 +33,7 @@ namespace LoveBox.Api.Controllers
         public async Task<IActionResult> DodajUspomenu([FromBody] Uspomena novaUspomena)
         {
             novaUspomena.ParId= DobijMojParId();
+            novaUspomena.PoslednjaIzmenaUtc = DateTime.UtcNow;
             _appDbContext.Uspomene.Add(novaUspomena);
             await _appDbContext.SaveChangesAsync();
             return Ok(novaUspomena);

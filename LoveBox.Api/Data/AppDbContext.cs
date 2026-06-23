@@ -15,16 +15,29 @@ namespace LoveBox.Api.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Definišemo veze (One-to-Many)
+            // Definišemo veze (One-to-Many), sa brisanjem dece kad se par obriše.
             modelBuilder.Entity<Kupon>()
                 .HasOne(k => k.Par)
                 .WithMany(p => p.Kuponi)
-                .HasForeignKey(k => k.ParId);
+                .HasForeignKey(k => k.ParId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Uspomena>()
                 .HasOne(u => u.Par)
                 .WithMany(p => p.Uspomene)
-                .HasForeignKey(u => u.ParId);
+                .HasForeignKey(u => u.ParId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<DnevnaPoruka>()
+                .HasOne(d => d.Par)
+                .WithMany(p => p.DnevnePoruke)
+                .HasForeignKey(d => d.ParId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Pairing code must be unique so two couples can't collide.
+            modelBuilder.Entity<Par>()
+                .HasIndex(p => p.PairingCode)
+                .IsUnique();
         }
     }
 }

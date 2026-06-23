@@ -34,16 +34,17 @@ namespace LoveBox.Api.Controllers
         {
             noviKupon.ParId = DobijMojParId();
             noviKupon.Iskoriscen = false;
+            noviKupon.PoslednjaIzmenaUtc = DateTime.UtcNow;
 
             _appDbContext.Kuponi.Add(noviKupon);
             await _appDbContext.SaveChangesAsync();
             return Ok(noviKupon);
         }
 
-        //PUT: api/kuponi/5/iskoristi (Samo Sara moze da koristi)
-        [HttpPut("{id}/iskoristi")]
+        //PUT: api/kuponi/{id}/iskoristi (Samo Partner moze da koristi)
+        [HttpPut("{id:guid}/iskoristi")]
         [Authorize(Roles ="Partner")]
-        public async Task<IActionResult> IskoristiKupon(int id)
+        public async Task<IActionResult> IskoristiKupon(Guid id)
         {
             var kupon= await _appDbContext.Kuponi
                 .FirstOrDefaultAsync(k=>k.Id==id && k.ParId==DobijMojParId());
@@ -52,6 +53,7 @@ namespace LoveBox.Api.Controllers
             if (kupon.Iskoriscen) return BadRequest("Vec je iskoriscen!");
 
             kupon.Iskoriscen = true;
+            kupon.PoslednjaIzmenaUtc = DateTime.UtcNow;
             await _appDbContext.SaveChangesAsync();
 
             return Ok(kupon);
