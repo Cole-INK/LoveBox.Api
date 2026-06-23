@@ -2,7 +2,6 @@
 using LoveBox.Api.Data;
 using LoveBox.Api.Models;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace LoveBox.Api.Controllers
@@ -49,20 +48,22 @@ namespace LoveBox.Api.Controllers
 
         //PUT: api/par/sosporuka
         [HttpPut("sosporuka")]
-        public async Task<IActionResult> PromeniSosPoruku([FromBody] string novaPoruka)
+        public async Task<IActionResult> PromeniSosPoruku([FromBody] SosPorukaRequest request)
         {
+            if (request is null || string.IsNullOrWhiteSpace(request.Poruka))
+                return BadRequest("Poruka je obavezna.");
+
             var par = await _appDbContext.Parovi.FindAsync(DobijMojParId());
             if (par == null) return NotFound();
 
-            par.SosPoruka=novaPoruka; 
+            par.SosPoruka = request.Poruka;
             await _appDbContext.SaveChangesAsync();
             return Ok();
         }
 
-
-        //public IActionResult Index()
-        //{
-        //    return View();
-        //}
+        public class SosPorukaRequest
+        {
+            public string Poruka { get; set; } = string.Empty;
+        }
     }
 }
