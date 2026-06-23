@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using LoveBox.Api.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
@@ -9,7 +8,15 @@ var builder = WebApplication.CreateBuilder(args);
 
 // 1. Dodajemo podršku za kontrolere (tvoj AuthController)
 builder.Services.AddControllers();
-var jwtKey = builder.Configuration["Jwt:Key"] ?? "Piki_Super_Tajni_Kljuc_Koji_Mora_Biti_Dugacak_Barem_32_Karaktera!";
+// JWT signing key MUST come from configuration (env var / server secret),
+// never from source control. Fail closed if it's missing or too short.
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+{
+    throw new InvalidOperationException(
+        "Jwt:Key is not configured or is too short (need >= 32 bytes). " +
+        "Set it via environment variable Jwt__Key or user-secrets — do not hardcode it.");
+}
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {

@@ -6,6 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LoveBox.Api.Controllers
 {
+    [Authorize]
+    [Route("api/[controller]")]
+    [ApiController]
     public class PorukeController : ControllerBase
     {
         private readonly AppDbContext _context;
