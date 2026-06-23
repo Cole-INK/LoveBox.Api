@@ -1,0 +1,6 @@
+@LoveBox.Api_HostAddress = http://localhost:5233
+
+GET {{LoveBox.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
